@@ -1,20 +1,18 @@
-### 📖 Navigation
+# [Google Notebook MCP](Home)
 
-* **[Home](Home)**
-* **[Quickstart Guide](Quickstart)**
-* **[Client Configuration](Client-Configuration)**
-* **[MCP Tools Reference](Tools-Reference)**
-* **[Project Notebook Binding](Project-Notebook-Binding)**
-* **[Security & Threat Model](Security-and-Privacy)**
-* **[Troubleshooting & FAQ](Troubleshooting-and-FAQ)**
-* **[Architecture & ADRs](Architecture-and-ADRs)**
+- **[Home](Home)**
+- **[Quickstart](Quickstart)**
+- **[Zero-Friction Onboarding](Zero-Friction-Onboarding)**
+
+### Architecture & Security
+- **[System Architecture](Architecture)**
+- **[Security & Privacy](Security-and-Privacy)**
+
+### Reference & Usage
+- **[Tools Reference](Tools-Reference)**
+- **[Client Configuration](Client-Configuration)**
+- **[Troubleshooting Guide](Troubleshooting)**
 
 ---
-
-### 🔗 Community & Links
-
-* **[Main Repository](https://github.com/wdeldaybytebuster/google-notebook-mcp)**
-* **[Community Discussions](https://github.com/wdeldaybytebuster/google-notebook-mcp/discussions)**
-* **[Report a Bug](https://github.com/wdeldaybytebuster/google-notebook-mcp/issues/new/choose)**
-* **[Security Policy](https://github.com/wdeldaybytebuster/google-notebook-mcp/blob/main/SECURITY.md)**
-* **[Apache 2.0 License](https://github.com/wdeldaybytebuster/google-notebook-mcp/blob/main/LICENSE)**
+**Version:** v4.2.0-STRICT  
+**Status:** Grounded & Verified

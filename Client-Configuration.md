@@ -1,25 +1,45 @@
 # Client Configuration Guide
 
-Drop-in configurations to connect your AI coding assistant to the **Google Notebook MCP Gateway** via standard MCP stdio JSON-RPC 2.0.
+Configure any MCP-compatible AI coding assistant to communicate with the **Google Notebook MCP Gateway**.
 
 ---
 
-## 1. Claude Code
+## 🧭 Canonical Socket & Command Resolution
 
-Run this command directly in your terminal:
+The gateway exposes its Model Context Protocol facade via standard input/output (`stdio`) by invoking:
+
+```bash
+python3 -m mcp_gateway.cli mcp
+```
+
+By default, the gateway connects to the canonical IPC socket:
+- **Linux:** `$XDG_RUNTIME_DIR/notebooklm-mcp/broker.sock` (falling back to `~/.config/notebooklm-mcp-bridge/broker.sock` or `/tmp/notebooklm-mcp-broker.sock`).
+- **macOS:** `~/Library/Application Support/notebooklm-mcp-bridge/broker.sock` (or `/tmp/notebooklm-mcp-broker.sock`).
+- **Windows:** Named Pipe `\\.\pipe\notebooklm-mcp-broker` or restricted user local data directory.
+
+To explicitly point the client to a specific socket, pass the `MCP_BROKER_SOCKET` environment variable.
+
+---
+
+## 1. Claude Code (CLI)
+
+Run in your project directory:
 
 ```bash
 claude mcp add gemini-notebook -- python3 -m mcp_gateway.cli mcp
 ```
 
-Or add to your project `.mcp.json`:
-
+Or configure via `~/.claude.json`:
 ```json
 {
   "mcpServers": {
     "gemini-notebook": {
       "command": "python3",
-      "args": ["-m", "mcp_gateway.cli", "mcp"]
+      "args": ["-m", "mcp_gateway.cli", "mcp"],
+      "env": {
+        "MCP_BROKER_SOCKET": "/tmp/notebooklm-mcp-broker.sock",
+        "UV_THREADPOOL_SIZE": "3"
+      }
     }
   }
 }
@@ -27,9 +47,9 @@ Or add to your project `.mcp.json`:
 
 ---
 
-## 2. Cursor
+## 2. Cursor (`.cursor/mcp.json` or Cursor Settings)
 
-Add to your project's `.cursor/mcp.json` or your global Cursor settings:
+Add to `.cursor/mcp.json` in your workspace root (or Cursor Global MCP Settings):
 
 ```json
 {
@@ -48,9 +68,7 @@ Add to your project's `.cursor/mcp.json` or your global Cursor settings:
 
 ---
 
-## 3. Windsurf
-
-Add to `~/.codeium/windsurf/mcp_config.json`:
+## 3. Windsurf (`~/.codeium/windsurf/mcp_config.json`)
 
 ```json
 {
@@ -59,7 +77,8 @@ Add to `~/.codeium/windsurf/mcp_config.json`:
       "command": "python3",
       "args": ["-m", "mcp_gateway.cli", "mcp"],
       "env": {
-        "MCP_BROKER_SOCKET": "/tmp/notebooklm-mcp-broker.sock"
+        "MCP_BROKER_SOCKET": "/tmp/notebooklm-mcp-broker.sock",
+        "UV_THREADPOOL_SIZE": "3"
       }
     }
   }
@@ -68,9 +87,9 @@ Add to `~/.codeium/windsurf/mcp_config.json`:
 
 ---
 
-## 4. Cline / Roo Code
+## 4. Cline / Roo Code (VS Code Extension)
 
-Add to `cline_mcp_settings.json`:
+Open the Cline MCP Settings (`settings.json` or Cline UI):
 
 ```json
 {
@@ -78,8 +97,19 @@ Add to `cline_mcp_settings.json`:
     "gemini-notebook": {
       "command": "python3",
       "args": ["-m", "mcp_gateway.cli", "mcp"],
+      "env": {
+        "MCP_BROKER_SOCKET": "/tmp/notebooklm-mcp-broker.sock",
+        "UV_THREADPOOL_SIZE": "3"
+      },
       "disabled": false,
-      "autoApprove": []
+      "autoApprove": [
+        "list_notebooks",
+        "select_notebook",
+        "get_notebook_metadata",
+        "list_sources",
+        "query_notebook",
+        "list_notes"
+      ]
     }
   }
 }
@@ -87,9 +117,10 @@ Add to `cline_mcp_settings.json`:
 
 ---
 
-## 5. Antigravity IDE / VS Code
+## 5. Google Antigravity (IDE & CLI)
 
-Add to `~/.gemini/antigravity-ide/mcp_config.json` or workspace `.gemini/config/mcp_config.json`:
+### Antigravity IDE
+Place configuration in `~/.gemini/antigravity-ide/mcp_config.json`:
 
 ```json
 {
@@ -106,22 +137,46 @@ Add to `~/.gemini/antigravity-ide/mcp_config.json` or workspace `.gemini/config/
 }
 ```
 
+### Antigravity CLI (`agy`)
+Register directly via CLI:
+```bash
+agy mcp add gemini-notebook -- command "python3" "-m" "mcp_gateway.cli" "mcp"
+```
+
 ---
 
-## 6. Windows Environments
-
-On Windows, use Named Pipes for the broker socket:
+## 6. Zed Editor (`~/.config/zed/settings.json`)
 
 ```json
 {
-  "mcpServers": {
+  "context_servers": {
     "gemini-notebook": {
-      "command": "python",
-      "args": ["-m", "mcp_gateway.cli", "mcp"],
-      "env": {
-        "MCP_BROKER_SOCKET": "\\\\.\\pipe\\notebooklm-mcp-broker"
+      "command": {
+        "path": "python3",
+        "args": ["-m", "mcp_gateway.cli", "mcp"],
+        "env": {
+          "MCP_BROKER_SOCKET": "/tmp/notebooklm-mcp-broker.sock",
+          "UV_THREADPOOL_SIZE": "3"
+        }
       }
     }
   }
 }
 ```
+
+---
+
+## 📁 Project Directory Binding (`.notebook_mcp.json`)
+
+The gateway supports binding a working directory to a specific notebook:
+
+```json
+{
+  "notebook_id": "00000000-0000-0000-0000-000000000001",
+  "title": "My Project Knowledge Base",
+  "updated_at": 1729200000
+}
+```
+
+When an AI chat starts, the assistant calls `list_notebooks`, detects this file, and confirms with you:
+> *"For this project, we have notebook 'My Project Knowledge Base' configured. Would you like to use this notebook for this chat, or choose another from the list?"*
